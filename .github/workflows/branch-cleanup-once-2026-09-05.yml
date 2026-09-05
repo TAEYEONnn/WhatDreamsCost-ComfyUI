@@ -1,0 +1,55 @@
+name: One-time merged branch cleanup
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/branch-cleanup-once-2026-09-05.yml
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Delete only safely merged branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -uo pipefail
+          default="${{ github.event.repository.default_branch }}"
+          git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
+          open_pr_heads="$(gh api --method GET "repos/${GITHUB_REPOSITORY}/pulls" -f state=open -f per_page=100 --paginate --jq '.[].head.ref' || true)"
+          echo "DEFAULT $default"
+          while IFS= read -r branch; do
+            [ -z "$branch" ] && continue
+            case "$branch" in
+              HEAD|"$default"|master|develop|development|production|staging|release/*|backup/*|sync/*|v[0-9]*)
+                echo "KEEP_LIFECYCLE $branch"
+                continue
+                ;;
+            esac
+            if grep -Fxq "$branch" <<<"$open_pr_heads"; then
+              echo "KEEP_OPEN_PR $branch"
+              continue
+            fi
+            if git merge-base --is-ancestor "refs/remotes/origin/$branch" "refs/remotes/origin/$default"; then
+              if git push origin --delete "$branch"; then
+                echo "DELETED_MERGED $branch"
+              else
+                echo "KEEP_DELETE_REJECTED $branch"
+              fi
+            else
+              echo "KEEP_UNMERGED $branch"
+            fi
+          done < <(git for-each-ref --format='%(refname:strip=3)' refs/remotes/origin | sort)
+          git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
+          echo 'FINAL_BRANCHES'
+          git for-each-ref --format='%(refname:strip=3)' refs/remotes/origin | sort
