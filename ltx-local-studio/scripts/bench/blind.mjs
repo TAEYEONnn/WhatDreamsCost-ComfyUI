@@ -2,10 +2,11 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { constants } from 'node:fs';
 import { access, copyFile, mkdir, readdir, readFile, utimes, writeFile } from 'node:fs/promises';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { resolvePrivateDir } from './private-dir.mjs';
 import { parseRunRecords } from './summarize.mjs';
+import { isMain } from '../is-main.mjs';
 
 const IMAGE_EXT = ['.png', '.jpg', '.jpeg', '.webp'];
 const VIDEO_EXT = ['.mp4', '.webm', '.mov', '.mkv', '.gif'];
@@ -86,4 +87,4 @@ async function main() {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) await main();
+if (isMain(import.meta.url)) await main();

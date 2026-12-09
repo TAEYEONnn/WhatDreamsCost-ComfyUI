@@ -1,12 +1,13 @@
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { access, appendFile, mkdir, readFile } from 'node:fs/promises';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { resolvePrivateDir } from './private-dir.mjs';
 import { ComfyConnectionError, ComfyPromptError, downloadOutput, freeMemory, interrupt, submitPrompt, uploadInput, waitForPrompt } from './comfy-client.mjs';
 import { applyOverrides, parseBinding } from './workflow-overrides.mjs';
 import { startVramSampler } from './vram.mjs';
+import { isMain } from '../is-main.mjs';
 
 const OOM = /out of memory|OutOfMemoryError|Allocation on device|CUDA_ERROR_OUT_OF_MEMORY/i;
 export const classifyError = (message) => (OOM.test(message) ? 'oom' : 'other');
@@ -187,4 +188,4 @@ async function main() {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) await main();
+if (isMain(import.meta.url)) await main();

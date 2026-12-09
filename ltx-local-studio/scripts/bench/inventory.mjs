@@ -3,10 +3,11 @@ import os from 'node:os';
 import { execFile } from 'node:child_process';
 import { promisify, parseArgs } from 'node:util';
 import { mkdir, readFile, readdir, stat, statfs, writeFile } from 'node:fs/promises';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { getSystemStats } from './comfy-client.mjs';
 import { resolvePrivateDir } from './private-dir.mjs';
 import { loadNamePatterns, matchesPrivateName } from '../check-private-files.mjs';
+import { isMain } from '../is-main.mjs';
 
 const GIB = 1024 ** 3;
 const gib = (bytes, digits) => (bytes == null ? null : Math.round((bytes / GIB) * 10 ** digits) / 10 ** digits);
@@ -141,4 +142,4 @@ async function main() {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) await main();
+if (isMain(import.meta.url)) await main();

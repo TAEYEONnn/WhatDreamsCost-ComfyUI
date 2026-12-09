@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { isMain } from './is-main.mjs';
 
 const MB = 1024 * 1024;
 const SOURCE_OR_WEIGHTS = new Set(['.procreate', '.psd', '.safetensors', '.ckpt', '.gguf', '.pt', '.pth']);
@@ -49,7 +49,7 @@ function main(mode) {
   process.exit(blocked.length ? 1 : 0);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (isMain(import.meta.url)) {
   const mode = process.argv[2];
   if (mode !== '--staged' && mode !== '--all') {
     console.error('usage: check-private-files.mjs --staged | --all');

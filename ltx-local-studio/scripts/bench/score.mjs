@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { isMain } from '../is-main.mjs';
 
 export const WEIGHTS = { visual: 25, consistency: 25, adherence: 20, motion: 20, defects: 10 };
 const HEADER = 'file,kind,visual,consistency,adherence,motion,defects,notes';
@@ -89,4 +89,4 @@ async function main() {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) await main();
+if (isMain(import.meta.url)) await main();

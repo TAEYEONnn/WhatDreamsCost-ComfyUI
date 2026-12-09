@@ -1,8 +1,9 @@
 import path from 'node:path';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { resolvePrivateDir } from './private-dir.mjs';
+import { isMain } from '../is-main.mjs';
 
 export function parseRunRecords(text) {
   const records = [];
@@ -80,4 +81,4 @@ async function main() {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) await main();
+if (isMain(import.meta.url)) await main();

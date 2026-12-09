@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { mkdir } from 'node:fs/promises';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { isMain } from '../is-main.mjs';
 
 export class PrivateDirError extends Error {
   constructor(message) {
@@ -30,7 +31,7 @@ export async function ensurePrivateLayout(dir) {
   for (const sub of PRIVATE_SUBDIRS) await mkdir(path.join(dir, sub), { recursive: true });
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href && process.argv.includes('--init')) {
+if (isMain(import.meta.url) && process.argv.includes('--init')) {
   const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
   try {
     const dir = resolvePrivateDir(process.env, repoRoot);
