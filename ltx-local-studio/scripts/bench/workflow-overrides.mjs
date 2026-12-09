@@ -25,7 +25,8 @@ export function applyOverrides(workflow, overrides) {
     if (!Object.hasOwn(inputs, field)) {
       throw new BindingMissingError(`노드 ${nodeId}에 입력 필드 ${field}가 없습니다`, nodeId, field);
     }
-    if (Array.isArray(inputs[field])) {
+    const v = inputs[field];
+    if (Array.isArray(v) && v.length === 2 && (typeof v[0] === 'string' || typeof v[0] === 'number') && typeof v[1] === 'number') {
       throw new BindingMissingError(`노드 ${nodeId}의 ${field}는 연결된 입력이라 값을 바꿀 수 없습니다`, nodeId, field);
     }
     inputs[field] = value;

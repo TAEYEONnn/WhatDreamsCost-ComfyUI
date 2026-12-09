@@ -18,3 +18,7 @@ test('applyOverrides sets values without mutating the input', () => {
 test('missing node throws', () => assert.throws(() => applyOverrides(wf, [{ nodeId: '99', field: 'text', value: 'x' }]), (e) => e instanceof BindingMissingError && e.nodeId === '99'));
 test('missing field throws', () => assert.throws(() => applyOverrides(wf, [{ nodeId: '6', field: 'txt', value: 'x' }]), BindingMissingError));
 test('linked input is not overwritten', () => assert.throws(() => applyOverrides(wf, [{ nodeId: '6', field: 'clip', value: 'x' }]), /연결된 입력/));
+test('non-link array field can be overridden', () => {
+  const w = { 5: { class_type: 'X', inputs: { vals: [1, 2, 3] } } };
+  assert.deepEqual(applyOverrides(w, [{ nodeId: '5', field: 'vals', value: [4] }])['5'].inputs.vals, [4]);
+});
