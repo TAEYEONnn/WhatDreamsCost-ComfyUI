@@ -38,7 +38,7 @@ test('runCase writes one record per seed and run, cold first', async () => {
   assert.deepEqual(recs.map((r) => r.cold), [true, false, false, false]);
   assert.equal(calls.free, 1);
   assert.equal(recs[0].peakVramMiB, 5000);
-  assert.deepEqual(recs[0].outputs, ['image.x/1001-r1-9-0.png']);
+  assert.deepEqual(recs[0].outputs, ['image.x/quality/1001-r1-9-0.png']);
   assert.equal(recs[0].label, 'quality');
 });
 test('runCase records timeout and interrupts', async () => {
@@ -118,4 +118,63 @@ test('a connection error during download appends the record and then rejects', a
   const { deps, calls } = fakeDeps({ downloadOutput: async () => { throw new ComfyConnectionError('http://x', new Error('refused')); } });
   await assert.rejects(runCase(caseDef, { ...opts, seeds: [1001, 2002] }, deps), ComfyConnectionError);
   assert.equal(calls.records.length, 1);
+});
+
+// Final fix wave (R13, R14, R17).
+test('runs of one seed submit different seeds, so ComfyUI cannot serve them from its cache', async () => {
+  const sent = [];
+  const { deps } = fakeDeps({ submitPrompt: async (_u, wf) => { sent.push(wf); return { promptId: 'p' }; } });
+  const recs = await runCase(caseDef, { ...opts, seeds: [1001], runs: 2 }, deps);
+  assert.deepEqual(sent.map((w) => w[3].inputs.seed), [1001, 1002]);
+  assert.notDeepEqual(sent[0], sent[1]);
+  assert.deepEqual(recs.map((r) => [r.seed, r.run, r.outputs[0]]), [[1001, 1, 'image.x/quality/1001-r1-9-0.png'], [1002, 2, 'image.x/quality/1002-r2-9-0.png']]);
+});
+test('validateCase rejects --runs above 1 for a case without seedBinding', async () => {
+  const base = { repoDir: '/r', privateDir: '/p', readFileImpl: async () => wfText, existsImpl: async () => true };
+  const noSeed = { ...caseDef, seedBinding: undefined };
+  assert.match((await validateCase(noSeed, { ...base, runs: 2 })).join('\n'), /seedBinding/);
+  assert.deepEqual(await validateCase(noSeed, { ...base, runs: 1 }), []);
+  assert.deepEqual(await validateCase(caseDef, { ...base, runs: 2 }), []);
+});
+test('a fully cached execution is recorded as an error and nothing is downloaded', async () => {
+  let downloads = 0;
+  const history = (cachedNodes) => async () => ({ state: 'success', cachedNodes, outputs: [{ nodeId: '9', filename: 'a.png', subfolder: '', type: 'output', kind: 'image' }] });
+  const { deps } = fakeDeps({ waitForPrompt: history(['3', '6', '9']), downloadOutput: async () => { downloads++; } });
+  const [rec] = await runCase(caseDef, { ...opts, seeds: [1001] }, deps);
+  assert.deepEqual([rec.state, rec.errorClass, rec.outputs, downloads], ['error', 'other', [], 0]);
+  assert.ok(rec.errorMessage.startsWith('cached: ComfyUI reused an earlier identical prompt; use --cold or restart ComfyUI to measure it'));
+  deps.comfy.waitForPrompt = history(['6']); // loaders served from cache, sampler ran: a real run
+  const [warm] = await runCase(caseDef, { ...opts, seeds: [1001] }, deps);
+  assert.deepEqual([warm.state, warm.outputs, downloads], ['success', ['image.x/quality/1001-r1-9-0.png'], 1]);
+});
+test('two labels never share an output path', async () => {
+  const dests = [];
+  const { deps } = fakeDeps({ downloadOutput: async (_u, _o, dest) => { dests.push(dest); } });
+  const [q] = await runCase(caseDef, { ...opts, label: 'quality', seeds: [1001] }, deps);
+  const [r] = await runCase(caseDef, { ...opts, label: 'reliability', seeds: [1001] }, deps);
+  assert.deepEqual([q.outputs, r.outputs], [['image.x/quality/1001-r1-9-0.png'], ['image.x/reliability/1001-r1-9-0.png']]);
+  assert.deepEqual(dests, [path.join('/p', 'results', 'image.x', 'quality', '1001-r1-9-0.png'), path.join('/p', 'results', 'image.x', 'reliability', '1001-r1-9-0.png')]);
+});
+test('only history items of type output are downloaded', async () => {
+  const got = [];
+  const { deps } = fakeDeps({
+    waitForPrompt: async () => ({ state: 'success', outputs: [
+      { nodeId: '9', filename: 'preview.png', subfolder: '', type: 'temp', kind: 'image' },
+      { nodeId: '9', filename: 'a.png', subfolder: '', type: 'output', kind: 'image' }] }),
+    downloadOutput: async (_u, out) => { got.push(out.filename); } });
+  const [rec] = await runCase(caseDef, { ...opts, seeds: [1001] }, deps);
+  assert.deepEqual(got, ['a.png']);
+  assert.deepEqual(rec.outputs, ['image.x/quality/1001-r1-9-0.png']);
+});
+test('a failure while waiting after submit is recorded and then rethrown', async () => {
+  const lost = new ComfyConnectionError('http://x', new Error('reset'));
+  const { deps, calls } = fakeDeps({ waitForPrompt: async () => { throw lost; } });
+  await assert.rejects(runCase(caseDef, { ...opts, seeds: [1001, 2002] }, deps), (e) => e === lost);
+  assert.equal(calls.records.length, 1);
+  const [rec] = calls.records;
+  assert.deepEqual([rec.state, rec.errorClass, rec.errorMessage, rec.outputs], ['error', 'other', lost.message, []]);
+  deps.comfy.waitForPrompt = async () => { throw new Error(`CUDA out of memory ${'x'.repeat(900)}`); }; // e.g. a non-OK /history
+  calls.records.length = 0;
+  await assert.rejects(runCase(caseDef, { ...opts, seeds: [1001] }, deps), /CUDA out of memory/);
+  assert.deepEqual([calls.records[0].errorClass, calls.records[0].errorMessage.length], ['oom', 500]);
 });

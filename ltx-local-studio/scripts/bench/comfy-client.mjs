@@ -65,12 +65,16 @@ export function readHistoryStatus(entry) {
       }
     }
   }
+  const message = (name) => (status?.messages ?? []).find((m) => m?.[0] === name)?.[1];
+  const result = { state, outputs };
+  // node ids ComfyUI served from its cache instead of executing
+  const cachedNodes = message('execution_cached')?.nodes;
+  if (Array.isArray(cachedNodes)) result.cachedNodes = cachedNodes;
   if (state === 'error') {
-    const err = (status.messages ?? []).find((m) => m?.[0] === 'execution_error');
-    const errorMessage = err?.[1]?.exception_message;
-    if (errorMessage !== undefined) return { state, errorMessage, outputs };
+    const errorMessage = message('execution_error')?.exception_message;
+    if (errorMessage !== undefined) result.errorMessage = errorMessage;
   }
-  return { state, outputs };
+  return result;
 }
 
 export async function waitForPrompt(baseUrl, promptId, opts = {}) {

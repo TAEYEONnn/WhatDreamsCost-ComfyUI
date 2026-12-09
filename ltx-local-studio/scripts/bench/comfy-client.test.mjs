@@ -66,6 +66,11 @@ test('downloadOutput encodes the query and writes the bytes', async () => {
   assert.equal(url, `${BASE}/view?filename=a%20b.mp4&subfolder=video%5Cx&type=output`);
   assert.deepEqual(written, ['/out/a.mp4', [1, 2]]);
 });
+test('readHistoryStatus reads the node ids ComfyUI served from its cache', () => {
+  const entry = { status: { status_str: 'success', completed: true, messages: [
+    ['execution_start', { prompt_id: 'p1' }], ['execution_cached', { nodes: ['3', '9'], prompt_id: 'p1' }], ['execution_success', { prompt_id: 'p1' }]] }, outputs: {} };
+  assert.deepEqual(readHistoryStatus(entry), { state: 'success', cachedNodes: ['3', '9'], outputs: [] });
+});
 test('interrupt posts and getSystemStats returns json', async () => {
   let call;
   await interrupt(BASE, { fetchImpl: async (u, i) => { call = [u, i.method]; return json({}); } });

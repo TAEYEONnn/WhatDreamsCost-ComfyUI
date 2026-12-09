@@ -11,6 +11,7 @@ import { isMain } from '../is-main.mjs';
 
 const OOM = /out of memory|OutOfMemoryError|Allocation on device|CUDA_ERROR_OUT_OF_MEMORY/i;
 export const classifyError = (message) => (OOM.test(message) ? 'oom' : 'other');
+const CACHED = 'cached: ComfyUI reused an earlier identical prompt; use --cold or restart ComfyUI to measure it';
 
 export function expandPlaceholders(text, { repoDir, privateDir }) {
   for (const [token, base] of [['{repo}', repoDir], ['{private}', privateDir]]) {
@@ -37,9 +38,11 @@ const bindings = (caseDef) => [
 ];
 const toOverrides = (list) => list.map(({ key, value }) => ({ ...parseBinding(key), value }));
 
-export async function validateCase(caseDef, { repoDir, privateDir, existsImpl = exists, readFileImpl = readFile }) {
+export async function validateCase(caseDef, { repoDir, privateDir, runs = 1, existsImpl = exists, readFileImpl = readFile }) {
   const problems = [];
   if (!(caseDef.timeoutMinutes > 0)) problems.push('timeoutMinutes가 없거나 0 이하입니다');
+  // R13: without a seed to vary, runs 2..N repeat one prompt and ComfyUI serves them from its cache
+  if (runs > 1 && !caseDef.seedBinding) problems.push('--runs가 2 이상이면 seedBinding이 필요합니다');
   const wfPath = expandPlaceholders(caseDef.workflow, { repoDir, privateDir });
   if (!(await existsImpl(wfPath))) {
     problems.push(`워크플로 파일이 없습니다: ${wfPath}`);
@@ -72,8 +75,9 @@ export async function runCase(caseDef, { seeds, runs = 1, cold = false, label, b
   }
   const records = [];
   let first = true;
-  for (const seed of seeds) {
+  for (const baseSeed of seeds) {
     for (let run = 1; run <= runs; run++) {
+      const seed = baseSeed + (run - 1); // R13: an identical prompt would come from ComfyUI's cache
       const isCold = cold && first;
       if (isCold) await comfy.freeMemory(baseUrl);
       first = false;
@@ -84,18 +88,24 @@ export async function runCase(caseDef, { seeds, runs = 1, cold = false, label, b
       const t0 = deps.now();
       let result;
       let peakVramMiB = null;
+      let submitted = false;
+      let fatal = null; // a lost connection or a failed wait is rethrown after the record is written
       try {
         const { promptId } = await comfy.submitPrompt(baseUrl, wf);
+        submitted = true;
         result = await comfy.waitForPrompt(baseUrl, promptId, { timeoutMs: caseDef.timeoutMinutes * 60000 });
       } catch (err) {
-        if (!(err instanceof ComfyPromptError)) throw err;
+        if (submitted) fatal = err; // R17: ComfyUI failed mid-generation
+        else if (!(err instanceof ComfyPromptError)) throw err;
         result = { state: 'error', errorMessage: err.message, outputs: [] };
       } finally {
         peakVramMiB = await sampler.stop();
       }
+      if (result.cachedNodes && Object.keys(wf).every((id) => result.cachedNodes.includes(id))) {
+        result = { state: 'error', errorMessage: CACHED, outputs: [] }; // R13: nothing was generated
+      }
       const wallMs = deps.now() - t0;
       const notes = result.errorMessage ? [result.errorMessage] : [];
-      let fatal = null; // a lost connection is rethrown after the record is written
       const guard = (err, text) => {
         if (err instanceof ComfyConnectionError) fatal ??= err;
         notes.push(`${text}: ${err.message}`);
@@ -105,13 +115,14 @@ export async function runCase(caseDef, { seeds, runs = 1, cold = false, label, b
       }
       const perNode = new Map();
       const outputs = [];
-      for (const out of result.outputs ?? []) {
+      for (const out of (result.outputs ?? []).filter((o) => o.type === 'output')) { // temp previews are not results
         const index = perNode.get(out.nodeId) ?? 0;
         perNode.set(out.nodeId, index + 1);
         const file = `${seed}-r${run}-${out.nodeId}-${index}.${path.extname(out.filename).slice(1).toLowerCase()}`;
         try {
-          await comfy.downloadOutput(baseUrl, out, path.join(privateDir, 'results', caseDef.id, file));
-          outputs.push(`${caseDef.id}/${file}`);
+          // a re-run with the same label overwrites the earlier files
+          await comfy.downloadOutput(baseUrl, out, path.join(privateDir, 'results', caseDef.id, label, file));
+          outputs.push(`${caseDef.id}/${label}/${file}`);
         } catch (err) { guard(err, `download failed ${out.filename}`); }
       }
       const record = {
@@ -161,7 +172,7 @@ async function main() {
     });
     let bad = false;
     for (const c of selected) {
-      const problems = await validateCase(c, { repoDir, privateDir });
+      const problems = await validateCase(c, { repoDir, privateDir, runs: args.runs });
       if (problems.length) { bad = true; console.error(`${c.id}\n${problems.map((p) => `  - ${p}`).join('\n')}`); }
       else if (args['dry-run']) console.log(`OK ${c.id}`);
     }
