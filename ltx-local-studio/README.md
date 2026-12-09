@@ -1,6 +1,6 @@
 # LTX Local Studio
 
-개인용 AI 영상 제작 도구. Mac에서 동작하는 Next.js 앱으로, Windows GPU 서버의 ComfyUI + LTX-Video와 연결된다.
+Windows PC에서 Next.js와 ComfyUI를 함께 실행하는 개인용 AI 제작 도구. 모든 접속은 이 PC의 127.0.0.1로만 받는다.
 
 ## 빠른 시작
 
@@ -11,8 +11,23 @@ pnpm install
 # Mock Mode로 개발 서버 실행 (GPU 불필요)
 pnpm dev
 
-# 브라우저에서 http://localhost:3000 열기
+# 브라우저에서 http://127.0.0.1:3000 열기
 ```
+
+## 실행 (Windows)
+
+```powershell
+# 비공개 데이터 폴더(저장소 밖, 예시 경로). 새 터미널부터 적용된다
+setx STUDIO_PRIVATE_DATA_DIR "D:\StudioPrivate"
+
+# ComfyUI (ComfyUI 폴더에서)
+python main.py --listen 127.0.0.1 --port 8188
+
+# Next.js (ltx-local-studio 폴더에서)
+pnpm dev
+```
+
+접속 주소: `http://127.0.0.1:3000`
 
 ## 모노레포 구조
 
@@ -34,9 +49,9 @@ ltx-local-studio/
 # Mock Mode (기본, 외부 서버 불필요)
 NEXT_PUBLIC_DEFAULT_PROVIDER=mock
 
-# ComfyUI Mode (Windows GPU 서버)
+# ComfyUI Mode (같은 PC의 ComfyUI)
 NEXT_PUBLIC_DEFAULT_PROVIDER=comfyui
-COMFYUI_BASE_URL=http://[서버IP]:8188
+COMFYUI_BASE_URL=http://127.0.0.1:8188
 ```
 
 ## 검증

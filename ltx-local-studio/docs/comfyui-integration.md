@@ -3,15 +3,14 @@
 ## Overview
 
 LTX Local Studio connects to ComfyUI via its REST API.
-The app itself runs on Mac; ComfyUI runs on a Windows GPU server.
+The app and ComfyUI both run on the same Windows PC, reachable only through 127.0.0.1.
 
 ```
-Mac (LTX Local Studio)
+Windows PC: LTX Local Studio (127.0.0.1:3000)
     │  HTTP REST API
     ▼
-Windows GPU Server
-    └─ ComfyUI (port 8188)
-           └─ LTX Director Custom Node
+ComfyUI (127.0.0.1:8188)
+    └─ LTX Director Custom Node
 ```
 
 ## ComfyUI REST API Endpoints Used
@@ -52,7 +51,7 @@ Install these in ComfyUI's `custom_nodes/` directory:
 1. Set environment variables in `apps/web/.env.local`:
    ```
    NEXT_PUBLIC_DEFAULT_PROVIDER=comfyui
-   COMFYUI_BASE_URL=http://[Windows-IP]:8188
+   COMFYUI_BASE_URL=http://127.0.0.1:8188
    ```
 
 2. Load the exported workflow JSON in the app (Settings → Provider → ComfyUI → Upload Workflow)
@@ -73,16 +72,15 @@ Install these in ComfyUI's `custom_nodes/` directory:
 
 ## Network Requirements
 
-- ComfyUI must be accessible from Mac on port 8188
-- If on local network: use server's LAN IP (e.g. `192.168.1.xxx`)
-- If on VPN/internet: use public IP or tunnel (ngrok, tailscale, etc.)
-- No HTTPS required for local network
+- Next.js와 ComfyUI를 같은 PC에서 127.0.0.1로 실행한다
+- ComfyUI는 `--listen 127.0.0.1 --port 8188`로 띄우고, 8188 포트는 방화벽에서 열지 않는다
+- HTTPS 불필요
 
 ## Troubleshooting
 
 | Error | Cause | Fix |
 |---|---|---|
-| Connection refused | ComfyUI not running | Start ComfyUI on Windows |
-| 403 Forbidden | CORS | Add `--listen 0.0.0.0` to ComfyUI launch args |
+| Connection refused | ComfyUI not running | Start ComfyUI on this PC |
+| 403 Forbidden | CORS | Next.js와 ComfyUI를 같은 PC에서 127.0.0.1로 실행한다 |
 | Workflow error | Wrong node version | Update custom nodes |
 | NotConfiguredError | No workflow JSON loaded | Export and upload API format workflow |

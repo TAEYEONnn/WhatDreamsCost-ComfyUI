@@ -11,7 +11,7 @@ cd ComfyUI
 pip install -r requirements.txt
 
 # GPU 메모리가 부족하면 --lowvram 옵션 추가
-python main.py --listen 0.0.0.0 --port 8188
+python main.py --listen 127.0.0.1 --port 8188
 ```
 
 ### 2. LTX Director Custom Node 설치
@@ -60,12 +60,12 @@ import workflowJson from "./ltx-director-v2-api.json";
 ltxWorkflowAdapter.loadWorkflow(workflowJson);
 ```
 
-### 7. Mac에서 원격 실행
+### 7. 같은 PC에서 실행
 
 1. `apps/web/.env.local` 설정:
    ```
    NEXT_PUBLIC_DEFAULT_PROVIDER=comfyui
-   COMFYUI_BASE_URL=http://[Windows-IP]:8188
+   COMFYUI_BASE_URL=http://127.0.0.1:8188
    ```
 2. `pnpm dev` 로 앱 실행
 3. Shot 생성 → Generate 클릭 → ComfyUI에서 생성 확인
@@ -99,7 +99,7 @@ ltxWorkflowAdapter.loadWorkflow(workflowJson);
 - [ ] LTX-Video 모델 체크포인트 다운로드
 - [ ] 예시 워크플로우 실행 테스트
 - [ ] API Format 워크플로우 Export
-- [ ] 포트 8188 방화벽 허용
+- [ ] 8188 포트는 방화벽에서 열지 않는다
 
 ## ComfyUI에서 할 일
 
