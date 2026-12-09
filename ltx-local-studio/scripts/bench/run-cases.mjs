@@ -4,7 +4,7 @@ import { access, appendFile, mkdir, readFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { resolvePrivateDir } from './private-dir.mjs';
-import { downloadOutput, freeMemory, interrupt, submitPrompt, uploadInput, waitForPrompt } from './comfy-client.mjs';
+import { ComfyConnectionError, ComfyPromptError, downloadOutput, freeMemory, interrupt, submitPrompt, uploadInput, waitForPrompt } from './comfy-client.mjs';
 import { applyOverrides, parseBinding } from './workflow-overrides.mjs';
 import { startVramSampler } from './vram.mjs';
 
@@ -86,28 +86,42 @@ export async function runCase(caseDef, { seeds, runs = 1, cold = false, label, b
       try {
         const { promptId } = await comfy.submitPrompt(baseUrl, wf);
         result = await comfy.waitForPrompt(baseUrl, promptId, { timeoutMs: caseDef.timeoutMinutes * 60000 });
+      } catch (err) {
+        if (!(err instanceof ComfyPromptError)) throw err;
+        result = { state: 'error', errorMessage: err.message, outputs: [] };
       } finally {
         peakVramMiB = await sampler.stop();
       }
       const wallMs = deps.now() - t0;
-      if (result.state === 'timeout') await comfy.interrupt(baseUrl);
+      const notes = result.errorMessage ? [result.errorMessage] : [];
+      let fatal = null; // a lost connection is rethrown after the record is written
+      const guard = (err, text) => {
+        if (err instanceof ComfyConnectionError) fatal ??= err;
+        notes.push(`${text}: ${err.message}`);
+      };
+      if (result.state === 'timeout') {
+        try { await comfy.interrupt(baseUrl); } catch (err) { guard(err, 'interrupt failed'); }
+      }
       const perNode = new Map();
       const outputs = [];
       for (const out of result.outputs ?? []) {
         const index = perNode.get(out.nodeId) ?? 0;
         perNode.set(out.nodeId, index + 1);
         const file = `${seed}-r${run}-${out.nodeId}-${index}.${path.extname(out.filename).slice(1).toLowerCase()}`;
-        await comfy.downloadOutput(baseUrl, out, path.join(privateDir, 'results', caseDef.id, file));
-        outputs.push(`${caseDef.id}/${file}`);
+        try {
+          await comfy.downloadOutput(baseUrl, out, path.join(privateDir, 'results', caseDef.id, file));
+          outputs.push(`${caseDef.id}/${file}`);
+        } catch (err) { guard(err, `download failed ${out.filename}`); }
       }
       const record = {
         caseId: caseDef.id, group: caseDef.group, kind: caseDef.kind, label, workflow: caseDef.workflow, workflowSha256,
         seed, run, cold: isCold, startedAt, wallMs, peakVramMiB, state: result.state,
         errorClass: result.state === 'error' ? classifyError(result.errorMessage ?? '') : null,
-        errorMessage: result.errorMessage ? result.errorMessage.slice(0, 500) : null, outputs,
+        errorMessage: notes.length ? notes.join('; ').slice(0, 500) : null, outputs,
       };
       await deps.appendRecord(record);
       records.push(record);
+      if (fatal) throw fatal;
     }
   }
   return records;

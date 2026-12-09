@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
+import { ComfyConnectionError, ComfyPromptError } from './comfy-client.mjs';
 import { classifyError, expandPlaceholders, loadCases, runCase, validateCase } from './run-cases.mjs';
 
 const wfText = JSON.stringify({ 6: { inputs: { text: 'a' } }, 3: { inputs: { seed: 0 } }, 9: { inputs: { filename_prefix: 'x' } } });
@@ -86,4 +87,35 @@ test('runCase uploads once and applies seed, upload and set values per execution
 test('validateCase reports a missing timeoutMinutes', async () => {
   const base = { repoDir: '/r', privateDir: '/p', readFileImpl: async () => wfText, existsImpl: async () => true };
   assert.match((await validateCase({ ...caseDef, timeoutMinutes: undefined }, base)).join('\n'), /timeoutMinutes/);
+});
+
+// Fix round 1: failures after submit must not lose records.
+test('a rejected submit is recorded as an error and the next seed still runs', async () => {
+  let n = 0;
+  const { deps, calls } = fakeDeps({ submitPrompt: async () => { if (n++ === 0) throw new ComfyPromptError(400, 'Prompt outputs failed validation'); return { promptId: 'p' }; } });
+  const recs = await runCase(caseDef, { ...opts, seeds: [1001, 2002] }, deps);
+  assert.deepEqual(recs.map((r) => r.state), ['error', 'success']);
+  assert.equal(recs[0].errorClass, 'other');
+  assert.match(recs[0].errorMessage, /failed validation/);
+  assert.deepEqual(recs[0].outputs, []);
+  assert.equal(calls.records.length, 2);
+});
+test('a failing interrupt after a timeout still records the timeout', async () => {
+  const { deps } = fakeDeps({ waitForPrompt: async () => ({ state: 'timeout', outputs: [] }), interrupt: async () => { throw new Error('HTTP 500'); } });
+  const [rec] = await runCase(caseDef, { ...opts, seeds: [1001] }, deps);
+  assert.equal(rec.state, 'timeout');
+  assert.match(rec.errorMessage, /interrupt failed: HTTP 500/);
+});
+test('a failing download keeps the record, omits the output and notes it', async () => {
+  const { deps, calls } = fakeDeps({ downloadOutput: async () => { throw new Error('HTTP 404'); } });
+  const [rec] = await runCase(caseDef, { ...opts, seeds: [1001] }, deps);
+  assert.equal(rec.state, 'success');
+  assert.deepEqual(rec.outputs, []);
+  assert.match(rec.errorMessage, /download failed a\.png: HTTP 404/);
+  assert.equal(calls.records.length, 1);
+});
+test('a connection error during download appends the record and then rejects', async () => {
+  const { deps, calls } = fakeDeps({ downloadOutput: async () => { throw new ComfyConnectionError('http://x', new Error('refused')); } });
+  await assert.rejects(runCase(caseDef, { ...opts, seeds: [1001, 2002] }, deps), ComfyConnectionError);
+  assert.equal(calls.records.length, 1);
 });
