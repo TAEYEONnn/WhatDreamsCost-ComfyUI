@@ -37,6 +37,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Private files guard
+        run: pnpm guard
+
       - name: Build packages
         run: pnpm --filter @ltx-studio/shared-types build && pnpm --filter @ltx-studio/generation-core build
 

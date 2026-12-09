@@ -6,7 +6,10 @@
     "build": "pnpm --filter shared-types build && pnpm --filter generation-core build && pnpm --filter web build",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test"
+    "prepare": "git config core.hooksPath ltx-local-studio/scripts/git-hooks",
+    "guard": "node scripts/check-private-files.mjs --all",
+    "test:scripts": "cd scripts && node --test",
+    "test": "pnpm -r test && pnpm run test:scripts"
   },
   "devDependencies": {
     "typescript": "^5.4.5"

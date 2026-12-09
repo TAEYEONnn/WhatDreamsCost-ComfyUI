@@ -13,3 +13,9 @@ vendor/
 # OS
 .DS_Store
 Thumbs.db
+
+# Private data (never commit)
+.private-patterns
+private-data/
+*.procreate
+*.psd
