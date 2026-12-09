@@ -12,13 +12,17 @@ export function loadNamePatterns(text) {
   return text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
 }
 
+export function matchesPrivateName(text, namePatterns) {
+  const lower = text.toLowerCase();
+  return namePatterns.some((n) => lower.includes(n.toLowerCase()));
+}
+
 function reasonFor({ path: p, size }, namePatterns) {
   const ext = path.posix.extname(p).toLowerCase();
   if (SOURCE_OR_WEIGHTS.has(ext)) return 'source-or-weights';
   if (MEDIA.has(ext) && size > (p.startsWith(FIXTURES_PREFIX) ? 5 * MB : MB)) return 'large-media';
   if (p.split('/').slice(0, -1).includes('private-data')) return 'private-dir';
-  const lower = p.toLowerCase();
-  if (namePatterns.some((n) => lower.includes(n.toLowerCase()))) return 'private-name';
+  if (matchesPrivateName(p, namePatterns)) return 'private-name';
   return null;
 }
 

@@ -2,10 +2,11 @@ import path from 'node:path';
 import os from 'node:os';
 import { execFile } from 'node:child_process';
 import { promisify, parseArgs } from 'node:util';
-import { mkdir, readdir, stat, statfs, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, stat, statfs, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { getSystemStats } from './comfy-client.mjs';
 import { resolvePrivateDir } from './private-dir.mjs';
+import { loadNamePatterns, matchesPrivateName } from '../check-private-files.mjs';
 
 const GIB = 1024 ** 3;
 const gib = (bytes, digits) => (bytes == null ? null : Math.round((bytes / GIB) * 10 ** digits) / 10 ** digits);
@@ -40,26 +41,43 @@ export async function listModelFiles(modelsDir) {
 }
 
 const execFileP = promisify(execFile);
-const stripUserinfo = (url) => url.replace(/^([a-z][a-z0-9+.-]*:\/\/)[^/@]*@/i, '$1');
+// Public report: keep only http(s)/ssh/git URLs without credentials, or scp-like host:path; everything else is null.
+export function sanitizeRemote(raw) {
+  if (!raw) return null;
+  const t = raw.trim();
+  if (/^(https?|ssh|git):\/\//i.test(t)) {
+    try {
+      const u = new URL(t);
+      u.username = ''; u.password = ''; u.search = ''; u.hash = '';
+      return u.href;
+    } catch { return null; }
+  }
+  const m = /^(?:[^@\s/\\:]+@)?([^@\s/\\:]+\.[^@\s/\\:]+):([^\s\\]\S*)$/.exec(t);
+  return m ? `${m[1]}:${m[2]}` : null;
+}
 
 export async function listCustomNodes(customNodesDir, { execFileImpl = execFileP } = {}) {
+  // Ceiling stops git from walking up into the ComfyUI repo for folders that are not repos themselves.
+  const env = { ...process.env, GIT_CEILING_DIRECTORIES: path.resolve(customNodesDir) };
   const git = async (dir, ...args) => {
-    try { return (await execFileImpl('git', ['-C', dir, ...args])).stdout.trim() || null; } catch { return null; }
+    try { return (await execFileImpl('git', ['-C', dir, ...args], { env })).stdout.trim() || null; } catch { return null; }
   };
   const entries = await readdir(customNodesDir, { withFileTypes: true });
   const nodes = [];
   for (const e of entries) {
     if (!e.isDirectory() || e.name === '__pycache__' || e.name.startsWith('.')) continue;
     const dir = path.join(customNodesDir, e.name);
-    const remote = await git(dir, 'config', '--get', 'remote.origin.url');
-    nodes.push({ name: e.name, gitRemote: remote && stripUserinfo(remote), gitCommit: await git(dir, 'rev-parse', 'HEAD') });
+    nodes.push({ name: e.name, gitRemote: sanitizeRemote(await git(dir, 'config', '--get', 'remote.origin.url')), gitCommit: await git(dir, 'rev-parse', 'HEAD') });
   }
   return nodes.sort((a, b) => byCodeUnit(a.name, b.name));
 }
 
 const v = (x) => (x == null ? '-' : x);
 
-export function toInventoryMarkdown({ system, cpuModel, diskFreeGiB, models, customNodes }) {
+const HIDDEN = '(비공개 이름)';
+
+export function toInventoryMarkdown({ system, cpuModel, diskFreeGiB, models, customNodes }, { namePatterns = [] } = {}) {
+  const hit = (...xs) => xs.some((x) => x != null && matchesPrivateName(x, namePatterns));
   const gpus = system.gpus.length ? system.gpus.map((g) => `${v(g.name)} (VRAM ${v(g.vramTotalGiB)} GiB)`) : ['-'];
   return `${[
     '# 사양과 설치 목록',
@@ -79,13 +97,13 @@ export function toInventoryMarkdown({ system, cpuModel, diskFreeGiB, models, cus
     '',
     '| 파일 | 크기(GiB) | 라이선스 |',
     '| --- | --- | --- |',
-    ...models.map((m) => `| ${m.relPath} | ${v(m.sizeGiB)} |  |`),
+    ...models.map((m) => `| ${hit(m.relPath) ? HIDDEN : m.relPath} | ${v(m.sizeGiB)} |  |`),
     '',
     '## 커스텀 노드',
     '',
     '| 이름 | 원격 | 커밋 |',
     '| --- | --- | --- |',
-    ...customNodes.map((n) => `| ${n.name} | ${v(n.gitRemote)} | ${v(n.gitCommit)} |`),
+    ...customNodes.map((n) => (hit(n.name, n.gitRemote) ? `| ${HIDDEN} | - | ${v(n.gitCommit)} |` : `| ${n.name} | ${v(n.gitRemote)} | ${v(n.gitCommit)} |`)),
   ].join('\n')}\n`;
 }
 
@@ -103,12 +121,18 @@ async function main() {
     const diskFreeGiB = gib(fsStat.bavail * fsStat.bsize, 1);
     const models = await listModelFiles(path.join(comfyDir, 'models'));
     const customNodes = await listCustomNodes(path.join(comfyDir, 'custom_nodes'));
+    const patternFile = path.join(gitRoot, 'ltx-local-studio', '.private-patterns');
+    let namePatterns = [];
+    try { namePatterns = loadNamePatterns(await readFile(patternFile, 'utf8')); } catch (err) {
+      if (err.code !== 'ENOENT') throw err;
+      console.warn('.private-patterns가 없어 비공개 이름 가리기를 건너뜁니다');
+    }
     const jsonPath = path.join(privateDir, 'results', 'inventory.json');
     await mkdir(path.dirname(jsonPath), { recursive: true });
     await writeFile(jsonPath, JSON.stringify({ generatedAt: new Date().toISOString(), comfyDir, systemStats: stats, cpuModel, diskFreeGiB, models, customNodes }, null, 2));
     const out = path.resolve(values.out);
     await mkdir(path.dirname(out), { recursive: true });
-    await writeFile(out, toInventoryMarkdown({ system: summarizeSystemStats(stats), cpuModel, diskFreeGiB, models, customNodes }));
+    await writeFile(out, toInventoryMarkdown({ system: summarizeSystemStats(stats), cpuModel, diskFreeGiB, models, customNodes }, { namePatterns }));
     console.log(jsonPath);
     console.log(out);
   } catch (err) {
