@@ -1,0 +1,2 @@
+#!/bin/sh
+node ltx-local-studio/scripts/check-private-files.mjs --commit-msg "$1"
