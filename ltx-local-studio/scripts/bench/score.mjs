@@ -22,7 +22,7 @@ export function weightedScore(scores, kind) {
 
 // shortcut: a notes cell containing a line break is not supported (rows are split on line breaks), upgrade to a real CSV parser if scorers need multi-line notes.
 export function parseScoreSheet(csvText) {
-  const lines = csvText.replace(/^﻿/, '').split(/\r?\n/);
+  const lines = csvText.replace(/^\uFEFF/, '').split(/\r?\n/);
   if (lines[0] !== HEADER) throw new Error(`채점표 첫 줄이 올바르지 않습니다. 기대: ${HEADER}`);
   const rows = [];
   lines.forEach((line, i) => {

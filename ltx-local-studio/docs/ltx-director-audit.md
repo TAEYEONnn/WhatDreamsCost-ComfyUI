@@ -185,11 +185,11 @@ LTX-Video 모델 자체의 라이선스도 별도로 확인 필요.
 
 ## 11. Windows GPU 서버 연결 시 필요한 항목
 
-1. ComfyUI 설치 및 실행 (`http://[서버IP]:8188`)
+1. ComfyUI 설치 및 실행 (`http://127.0.0.1:8188`)
 2. WhatDreamsCost-ComfyUI 커스텀 노드 설치
 3. LTX-Video 모델 체크포인트 설치
 4. 관련 필수 커스텀 노드 설치 (see `docs/comfyui-integration.md`)
 5. 워크플로우 JSON을 API format으로 Export
-6. `ltx-local-studio/.env.local`에 `COMFYUI_BASE_URL=http://[서버IP]:8188` 설정
+6. `ltx-local-studio/.env.local`에 `COMFYUI_BASE_URL=http://127.0.0.1:8188` 설정
 7. `NEXT_PUBLIC_DEFAULT_PROVIDER=comfyui` 설정
 8. `LtxWorkflowAdapter.loadWorkflow(workflowJson)` 호출 코드 구현

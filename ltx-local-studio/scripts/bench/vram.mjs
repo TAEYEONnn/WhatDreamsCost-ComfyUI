@@ -16,7 +16,7 @@ export function startVramSampler({ intervalMs = 500, execFileImpl = promisify(ex
   const sample = async () => {
     if (missing) return;
     try {
-      const { stdout } = await execFileImpl('nvidia-smi', ARGS);
+      const { stdout } = await execFileImpl('nvidia-smi', ARGS, { timeout: 5000 }); // a hung driver must not block stop()
       const v = parseMemoryUsedMiB(stdout);
       if (v !== null && (peak === null || v > peak)) peak = v;
     } catch (err) {

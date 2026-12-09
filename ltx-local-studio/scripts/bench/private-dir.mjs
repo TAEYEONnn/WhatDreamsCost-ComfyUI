@@ -21,7 +21,7 @@ export function resolvePrivateDir(env, repoRoot, opts = {}) {
   const dir = p.normalize(raw);
   const fold = (s) => (platform === 'win32' ? s.toLowerCase() : s);
   const rel = p.relative(fold(p.resolve(repoRoot)), fold(dir));
-  if (!rel.startsWith('..') && !p.isAbsolute(rel)) {
+  if (rel !== '..' && !rel.startsWith(`..${p.sep}`) && !p.isAbsolute(rel)) { // '<repo>/..cache' is inside
     throw new PrivateDirError(`STUDIO_PRIVATE_DATA_DIR이 저장소 안에 있습니다: ${dir}`);
   }
   return dir;
