@@ -4,6 +4,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { resolvePrivateDir } from './private-dir.mjs';
 
+export function parseRunRecords(text) {
+  const records = [];
+  text.split(/\r?\n/).forEach((line, i) => {
+    if (!line.trim()) return;
+    try { records.push(JSON.parse(line)); } catch { throw new Error(`runs.jsonl ${i + 1}번째 줄이 올바른 JSON이 아닙니다`); }
+  });
+  return records;
+}
+
 const median = (xs) => {
   if (!xs.length) return null;
   const s = [...xs].sort((a, b) => a - b);
@@ -59,11 +68,7 @@ async function main() {
       if (err.code === 'ENOENT') throw new Error(`runs.jsonl이 없습니다: ${file}`);
       throw err;
     }
-    const records = [];
-    text.split(/\r?\n/).forEach((line, i) => {
-      if (!line.trim()) return;
-      try { records.push(JSON.parse(line)); } catch { throw new Error(`runs.jsonl ${i + 1}번째 줄이 올바른 JSON이 아닙니다`); }
-    });
+    const records = parseRunRecords(text);
     const rows = summarize(values.label ? records.filter((r) => r.label === values.label) : records);
     const out = path.resolve(values.out);
     await mkdir(path.dirname(out), { recursive: true });
