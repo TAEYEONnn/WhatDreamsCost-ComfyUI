@@ -1,0 +1,352 @@
+{
+  "73": {
+    "inputs": {
+      "file": "grainy_perfume_shot_crf32.mp4"
+    },
+    "class_type": "LoadVideo",
+    "_meta": {
+      "title": "비디오 불러오기",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "76": {
+    "inputs": {
+      "filename_prefix": "video/Upscaled_seedVR2",
+      "format": "auto",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "66075",
+        0
+      ]
+    },
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "비디오 저장",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "66048": {
+    "inputs": {
+      "pixels": [
+        "66058",
+        0
+      ],
+      "vae": [
+        "66051",
+        0
+      ]
+    },
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "VAE 인코드",
+      "cnr_id": "comfy-core",
+      "ver": "0.27.0"
+    }
+  },
+  "66051": {
+    "inputs": {
+      "vae_name": "seedvr2_ema_vae_fp16.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "VAE 로드",
+      "cnr_id": "comfy-core",
+      "ver": "0.27.0"
+    }
+  },
+  "66052": {
+    "inputs": {
+      "unet_name": "seedvr2_3b_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "확산 모델 로드",
+      "cnr_id": "comfy-core",
+      "ver": "0.27.0"
+    }
+  },
+  "66054": {
+    "inputs": {
+      "seed": 959948902156062,
+      "steps": 1,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1,
+      "model": [
+        "66052",
+        0
+      ],
+      "positive": [
+        "66061",
+        0
+      ],
+      "negative": [
+        "66061",
+        1
+      ],
+      "latent_image": [
+        "66102",
+        0
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler",
+      "cnr_id": "comfy-core",
+      "ver": "0.27.0"
+    }
+  },
+  "66055": {
+    "inputs": {
+      "samples": [
+        "66103",
+        0
+      ],
+      "vae": [
+        "66051",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE 디코드",
+      "cnr_id": "comfy-core",
+      "ver": "0.27.0"
+    }
+  },
+  "66057": {
+    "inputs": {
+      "resize_type": "scale by multiplier",
+      "resize_type.multiplier": 2,
+      "scale_method": "lanczos",
+      "input": [
+        "66074",
+        0
+      ]
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "이미지/마스크 크기 조정",
+      "cnr_id": "comfy-core",
+      "ver": "0.27.0"
+    }
+  },
+  "66058": {
+    "inputs": {
+      "resized_images": [
+        "66057",
+        0
+      ]
+    },
+    "class_type": "SeedVR2Preprocess",
+    "_meta": {
+      "title": "SeedVR2 입력 전처리",
+      "cnr_id": "comfy-core",
+      "ver": "0.27.0"
+    }
+  },
+  "66059": {
+    "inputs": {
+      "color_correction_method": "none",
+      "images": [
+        "66055",
+        0
+      ],
+      "original_resized_images": [
+        "66057",
+        0
+      ]
+    },
+    "class_type": "SeedVR2PostProcessing",
+    "_meta": {
+      "title": "SeedVR2 출력 후처리",
+      "cnr_id": "comfy-core",
+      "ver": "0.27.0"
+    }
+  },
+  "66061": {
+    "inputs": {
+      "model": [
+        "66052",
+        0
+      ],
+      "vae_conditioning": [
+        "66102",
+        0
+      ]
+    },
+    "class_type": "SeedVR2Conditioning",
+    "_meta": {
+      "title": "SeedVR2 컨디셔닝 적용",
+      "cnr_id": "comfy-core",
+      "ver": "0.27.0"
+    }
+  },
+  "66074": {
+    "inputs": {
+      "video": [
+        "66081",
+        0
+      ]
+    },
+    "class_type": "GetVideoComponents",
+    "_meta": {
+      "title": "비디오 컴포넌트 추출",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "66075": {
+    "inputs": {
+      "fps": [
+        "66074",
+        2
+      ],
+      "bit_depth": [
+        "66074",
+        3
+      ],
+      "color_space": "sRGB",
+      "chroma_subsampling": "auto",
+      "codec": "none",
+      "images": [
+        "66059",
+        0
+      ],
+      "audio": [
+        "66074",
+        1
+      ]
+    },
+    "class_type": "CreateVideo",
+    "_meta": {
+      "title": "비디오 생성",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "66079": {
+    "inputs": {
+      "start_time": 0,
+      "duration": 0,
+      "strict_duration": false,
+      "video": [
+        "73",
+        0
+      ]
+    },
+    "class_type": "Video Slice",
+    "_meta": {
+      "title": "비디오 슬라이스",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "66081": {
+    "inputs": {
+      "switch": false,
+      "on_false": [
+        "73",
+        0
+      ],
+      "on_true": [
+        "66079",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "스위치",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "66099": {
+    "inputs": {
+      "temporal_overlap": 0,
+      "chunking_mode": "auto",
+      "latent": [
+        "66048",
+        0
+      ]
+    },
+    "class_type": "SeedVR2TemporalChunk",
+    "_meta": {
+      "title": "SeedVR2 latent 분할",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "66100": {
+    "inputs": {
+      "latents": [
+        "66054",
+        0
+      ],
+      "temporal_overlap": [
+        "66099",
+        1
+      ]
+    },
+    "class_type": "SeedVR2TemporalMerge",
+    "_meta": {
+      "title": "SeedVR2 latent 병합",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "66102": {
+    "inputs": {
+      "switch": [
+        "66105",
+        0
+      ],
+      "on_false": [
+        "66048",
+        0
+      ],
+      "on_true": [
+        "66099",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "스위치"
+    }
+  },
+  "66103": {
+    "inputs": {
+      "switch": [
+        "66105",
+        0
+      ],
+      "on_false": [
+        "66054",
+        0
+      ],
+      "on_true": [
+        "66100",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "스위치"
+    }
+  },
+  "66105": {
+    "inputs": {
+      "value": false
+    },
+    "class_type": "PrimitiveBoolean",
+    "_meta": {
+      "title": "Boolean (Split Latent)"
+    }
+  }
+}

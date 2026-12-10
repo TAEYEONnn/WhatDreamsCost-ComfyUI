@@ -1,0 +1,557 @@
+{
+  "97": {
+    "inputs": {
+      "image": "video_wan2_2_14B_i2v_input_image.jpg"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "이미지 로드",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.45"
+    }
+  },
+  "108": {
+    "inputs": {
+      "filename_prefix": "video/Wan2.2_i2v",
+      "format": "auto",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "129094",
+        0
+      ]
+    },
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "비디오 저장",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.49"
+    }
+  },
+  "129098": {
+    "inputs": {
+      "width": 640,
+      "height": 640,
+      "length": [
+        "129163",
+        1
+      ],
+      "batch_size": 1,
+      "positive": [
+        "129093",
+        0
+      ],
+      "negative": [
+        "129089",
+        0
+      ],
+      "vae": [
+        "129090",
+        0
+      ],
+      "start_image": [
+        "97",
+        0
+      ]
+    },
+    "class_type": "WanImageToVideo",
+    "_meta": {
+      "title": "WAN 비디오 생성 (이미지 → 비디오)",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.45"
+    }
+  },
+  "129094": {
+    "inputs": {
+      "fps": [
+        "129162",
+        0
+      ],
+      "bit_depth": 8,
+      "color_space": "sRGB",
+      "chroma_subsampling": "auto",
+      "codec": "none",
+      "images": [
+        "129087",
+        0
+      ]
+    },
+    "class_type": "CreateVideo",
+    "_meta": {
+      "title": "비디오 생성",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.45"
+    }
+  },
+  "129104": {
+    "inputs": {
+      "shift": 5.000000000000001,
+      "model": [
+        "129116",
+        0
+      ]
+    },
+    "class_type": "ModelSamplingSD3",
+    "_meta": {
+      "title": "모델 샘플링 (SD3)",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.45"
+    }
+  },
+  "129089": {
+    "inputs": {
+      "text": "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走",
+      "clip": [
+        "129084",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Negative Prompt)",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.45"
+    }
+  },
+  "129128": {
+    "inputs": {
+      "value": 20
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Int (Steps)",
+      "cnr_id": "comfy-core",
+      "ver": "0.13.0"
+    }
+  },
+  "129087": {
+    "inputs": {
+      "samples": [
+        "129085",
+        0
+      ],
+      "vae": [
+        "129090",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE 디코드",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.45"
+    }
+  },
+  "129093": {
+    "inputs": {
+      "text": "The white dragon warrior stands still, eyes full of determination and strength. The camera slowly moves closer or circles around the warrior, highlighting the powerful presence and heroic spirit of the character.",
+      "clip": [
+        "129084",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Positive Prompt)",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.45"
+    }
+  },
+  "129131": {
+    "inputs": {
+      "value": false
+    },
+    "class_type": "PrimitiveBoolean",
+    "_meta": {
+      "title": "Enable 4steps LoRA?",
+      "cnr_id": "comfy-core",
+      "ver": "0.13.0"
+    }
+  },
+  "129090": {
+    "inputs": {
+      "vae_name": "wan_2.1_vae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "VAE 로드",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.45"
+    }
+  },
+  "129084": {
+    "inputs": {
+      "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "type": "wan",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "CLIP 로드",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.45"
+    }
+  },
+  "129096": {
+    "inputs": {
+      "unet_name": "Wan2.2-I2V-A14B-LowNoise-Q4_K_M.gguf"
+    },
+    "class_type": "UnetLoaderGGUF",
+    "_meta": {
+      "title": "Unet Loader (GGUF)"
+    }
+  },
+  "129095": {
+    "inputs": {
+      "unet_name": "Wan2.2-I2V-A14B-HighNoise-Q4_K_M.gguf"
+    },
+    "class_type": "UnetLoaderGGUF",
+    "_meta": {
+      "title": "Unet Loader (GGUF)"
+    }
+  },
+  "129127": {
+    "inputs": {
+      "value": 10
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Int (split_step)",
+      "cnr_id": "comfy-core",
+      "ver": "0.13.0"
+    }
+  },
+  "129126": {
+    "inputs": {
+      "value": 3.5
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "Float (CFG)",
+      "cnr_id": "comfy-core",
+      "ver": "0.13.0"
+    }
+  },
+  "129102": {
+    "inputs": {
+      "lora_name": "wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+      "strength_model": 1.0000000000000002,
+      "model": [
+        "129096",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "LoRA 로드 (모델 전용)",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.49"
+    }
+  },
+  "129101": {
+    "inputs": {
+      "lora_name": "wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+      "strength_model": 1.0000000000000002,
+      "model": [
+        "129095",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "LoRA 로드 (모델 전용)",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.49"
+    }
+  },
+  "129086": {
+    "inputs": {
+      "add_noise": "enable",
+      "noise_seed": 264244520398999,
+      "steps": [
+        "129119",
+        0
+      ],
+      "cfg": [
+        "129120",
+        0
+      ],
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "start_at_step": 0,
+      "end_at_step": [
+        "129125",
+        0
+      ],
+      "return_with_leftover_noise": "enable",
+      "model": [
+        "129104",
+        0
+      ],
+      "positive": [
+        "129098",
+        0
+      ],
+      "negative": [
+        "129098",
+        1
+      ],
+      "latent_image": [
+        "129098",
+        2
+      ]
+    },
+    "class_type": "KSamplerAdvanced",
+    "_meta": {
+      "title": "고급 KSampler",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.45"
+    }
+  },
+  "129085": {
+    "inputs": {
+      "add_noise": "disable",
+      "noise_seed": 0,
+      "steps": [
+        "129119",
+        0
+      ],
+      "cfg": [
+        "129120",
+        0
+      ],
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "start_at_step": [
+        "129125",
+        0
+      ],
+      "end_at_step": [
+        "129119",
+        0
+      ],
+      "return_with_leftover_noise": "disable",
+      "model": [
+        "129103",
+        0
+      ],
+      "positive": [
+        "129098",
+        0
+      ],
+      "negative": [
+        "129098",
+        1
+      ],
+      "latent_image": [
+        "129086",
+        0
+      ]
+    },
+    "class_type": "KSamplerAdvanced",
+    "_meta": {
+      "title": "고급 KSampler",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.45"
+    }
+  },
+  "129122": {
+    "inputs": {
+      "value": 1
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "Float (CFG)",
+      "cnr_id": "comfy-core",
+      "ver": "0.13.0"
+    }
+  },
+  "129124": {
+    "inputs": {
+      "value": 2
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Int (split_step)",
+      "cnr_id": "comfy-core",
+      "ver": "0.13.0"
+    }
+  },
+  "129118": {
+    "inputs": {
+      "value": 4
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Int (Steps)",
+      "cnr_id": "comfy-core",
+      "ver": "0.13.0"
+    }
+  },
+  "129116": {
+    "inputs": {
+      "switch": [
+        "129131",
+        0
+      ],
+      "on_false": [
+        "129095",
+        0
+      ],
+      "on_true": [
+        "129101",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "Switch (Model)",
+      "cnr_id": "comfy-core",
+      "ver": "0.13.0"
+    }
+  },
+  "129125": {
+    "inputs": {
+      "switch": [
+        "129131",
+        0
+      ],
+      "on_false": [
+        "129127",
+        0
+      ],
+      "on_true": [
+        "129124",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "Switch (Split Step)",
+      "cnr_id": "comfy-core",
+      "ver": "0.13.0"
+    }
+  },
+  "129119": {
+    "inputs": {
+      "switch": [
+        "129131",
+        0
+      ],
+      "on_false": [
+        "129128",
+        0
+      ],
+      "on_true": [
+        "129118",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "Switch (Steps)",
+      "cnr_id": "comfy-core",
+      "ver": "0.13.0"
+    }
+  },
+  "129120": {
+    "inputs": {
+      "switch": [
+        "129131",
+        0
+      ],
+      "on_false": [
+        "129126",
+        0
+      ],
+      "on_true": [
+        "129122",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "Switch (CFG)",
+      "cnr_id": "comfy-core",
+      "ver": "0.13.0"
+    }
+  },
+  "129103": {
+    "inputs": {
+      "shift": 5.000000000000001,
+      "model": [
+        "129117",
+        0
+      ]
+    },
+    "class_type": "ModelSamplingSD3",
+    "_meta": {
+      "title": "모델 샘플링 (SD3)",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.45"
+    }
+  },
+  "129117": {
+    "inputs": {
+      "switch": [
+        "129131",
+        0
+      ],
+      "on_false": [
+        "129096",
+        0
+      ],
+      "on_true": [
+        "129102",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "Switch (Model)",
+      "cnr_id": "comfy-core",
+      "ver": "0.13.0"
+    }
+  },
+  "129161": {
+    "inputs": {
+      "value": 5
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "Float (Duration)",
+      "cnr_id": "comfy-core",
+      "ver": "0.19.1"
+    }
+  },
+  "129162": {
+    "inputs": {
+      "value": 16
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "Float (FPS)",
+      "cnr_id": "comfy-core",
+      "ver": "0.19.1"
+    }
+  },
+  "129163": {
+    "inputs": {
+      "expression": "floor (a * b + 1)",
+      "values.a": [
+        "129161",
+        0
+      ],
+      "values.b": [
+        "129162",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "수학식",
+      "cnr_id": "comfy-core",
+      "ver": "0.19.1"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+# 벤치마크 워크플로 출처
+
+Phase 1a 벤치마크에서 쓰는 ComfyUI API 형식 워크플로다. 케이스는 `../cases.public.json`에 있다.
+
+## 만든 방법
+
+- ComfyUI v0.48.0(프런트엔드 1.61.13)에 딸린 템플릿 패키지 `comfyui-workflow-templates` 0.11.130(MIT, Comfy-Org/workflow_templates)에서 템플릿을 불러와 API 형식으로 내보냈다.
+- 서브그래프 안 노드는 `75:61`처럼 번호가 나온다. 실행기 바인딩이 `<노드>:<필드>` 형식이라, 바깥 번호 뒤에 안쪽 번호를 세 자리로 붙여 `75061`로 바꿨다. 연결도 같이 바꿨다.
+- 아래 「바꾼 점」에 적은 것 말고는 템플릿 값 그대로다.
+- 2026-12-10에 RTX 3060 Ti 8GB PC에서 18개 케이스를 모두 한 번씩 돌려 결과 파일이 나오는 것을 확인했다. 시간을 줄이려고 영상 길이만 17프레임으로 줄였다.
+
+## 파일
+
+| 파일 | 출처 | 바꾼 점 |
+| --- | --- | --- |
+| `image.klein4b.t2i.api.json` | 템플릿 `image_flux2_klein_text_to_image` | 템플릿에는 base와 Distilled 서브그래프가 함께 있다. base를 끄고 Distilled(4스텝, cfg 1)만 남겼다. 모델은 bf16 `flux-2-klein-4b.safetensors` 대신 편집 템플릿과 같은 `flux-2-klein-4b-fp8.safetensors`를 쓴다(설계 7-1, 8GB GPU). |
+| `image.klein4b.edit.api.json` | 템플릿 `image_flux2_klein_image_edit_4b_distilled` | 어디에도 연결되지 않은 두 번째 `LoadImage`(81)를 뺐다. 참조 이미지는 `76` 하나다. |
+| `motion.wan5b.t2v.api.json` | 템플릿 `video_wan2_2_5B_ti2v` | 템플릿은 시작 이미지 노드를 꺼 둔(bypass) 채로 온다. 그대로 내보낸 것이 텍스트로 영상 판이다. 24fps. |
+| `motion.wan5b.ti2v.api.json` | 템플릿 `video_wan2_2_5B_ti2v` | 시작 이미지 `LoadImage`(56)를 켜서 `Wan22ImageToVideoLatent`(55)의 `start_image`에 이었다. 24fps. |
+| `motion.wan14b.i2v.gguf.api.json` | 템플릿 `video_wan2_2_14B_i2v` | `UNETLoader` 두 개(fp8 high, low)를 ComfyUI-GGUF의 `UnetLoaderGGUF`(high 129095, low 129096, Q4_K_M)로 바꿨다. 4스텝 LoRA 스위치(129131)는 템플릿 기본값대로 꺼져 있다(20스텝, cfg 3.5). 16fps. |
+| `enhance.video.seedvr2.api.json` | 템플릿 `utility_seedvr2_3b_int8_upscale_video` | 바꾸지 않았다. `seedvr2_3b_int8_convrot`, 2배. |
+| `enhance.video.esrgan2x.api.json` | 템플릿 `utility-gan_upscaler` | 업스케일 모델을 `RealESRGAN_x4plus.safetensors`에서 `RealESRGAN_x2plus.pth`로 바꿨다. 노드 구성은 LoadVideo → GetVideoComponents → UpscaleModelLoader → ImageUpscaleWithModel → CreateVideo → SaveVideo다. |
+| `enhance.video.interpolate.film.api.json` | 템플릿 `utility_video_frame_interpolation` | 바꾸지 않았다. FILM, 프레임 2배, fps도 2배. |
+| `enhance.video.interpolate.rife.api.json` | 템플릿 `utility_video_frame_interpolation` | 모델만 `rife_v4.26.safetensors`로 바꿨다. |
+| `enhance.image.cutout.api.json` | 템플릿 `utility_birefnet_remove_background` | 미리보기 노드는 임시 파일만 남겨 실행기가 결과로 받지 않는다. `PreviewImage`(18)를 `SaveImage`로 바꾸고 `MaskPreview`(20)를 뺐다. 결과는 알파 채널이 있는 PNG다. |
+| `enhance.video.cutout.api.json` | neuregex/freefield `apps/video-remove-bg/workflow.api.json`, 커밋 `b9540bc7e65c17efa1d3a0a68fc931fd544e5ccb`(MIT) | 받은 그대로다. 배경을 단색으로 채운 영상(11)과 매트 영상(14)을 따로 저장한다. |
+
+## 모델 파일
+
+ComfyUI `models/` 아래 폴더에 둔다. 저장소 뒤의 `@`는 받은 날(2026-12-10)의 리비전이다.
+
+| 파일 | 폴더 | 받은 곳 | 라이선스 | 쓰는 워크플로 |
+| --- | --- | --- | --- | --- |
+| `flux-2-klein-4b-fp8.safetensors` | `diffusion_models` | Hugging Face `black-forest-labs/FLUX.2-klein-4b-fp8@5b4408e59397` | Apache-2.0 | `image.klein4b.*` |
+| `qwen_3_4b.safetensors` | `text_encoders` | `Comfy-Org/Flux-2-Klein-4B@5b3abca5c0dc` | Apache-2.0 | `image.klein4b.*` |
+| `flux2-vae.safetensors` | `vae` | `Comfy-Org/Flux-2-Klein-4B@5b3abca5c0dc` | Apache-2.0 | `image.klein4b.*` |
+| `wan2.2_ti2v_5B_fp16.safetensors` | `diffusion_models` | `Comfy-Org/Wan-2.2@5df3a4a3ed06` | Apache-2.0 | `motion.wan5b.*` |
+| `wan2.2_vae.safetensors` | `vae` | `Comfy-Org/Wan-2.2@5df3a4a3ed06` | Apache-2.0 | `motion.wan5b.*` |
+| `umt5_xxl_fp8_e4m3fn_scaled.safetensors` | `text_encoders` | `Comfy-Org/Wan-2.1@d6258323e18f` | Apache-2.0 | `motion.wan5b.*`, `motion.wan14b.*` |
+| `wan_2.1_vae.safetensors` | `vae` | `Comfy-Org/Wan-2.2@5df3a4a3ed06` | Apache-2.0 | `motion.wan14b.*` |
+| `Wan2.2-I2V-A14B-HighNoise-Q4_K_M.gguf`, `Wan2.2-I2V-A14B-LowNoise-Q4_K_M.gguf` | `unet` | `QuantStack/Wan2.2-I2V-A14B-GGUF@6c6717459277` | Apache-2.0 | `motion.wan14b.*` |
+| `wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors`, `wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors` | `loras` | `Comfy-Org/Wan-2.2@5df3a4a3ed06`(원본 lightx2v/Wan2.2-Distill-Loras) | Apache-2.0 | `motion.wan14b.*`(그래프에 들어 있어 함께 받았다) |
+| `seedvr2_3b_int8_convrot.safetensors` | `diffusion_models` | `Comfy-Org/SeedVR2@a31b4bb015e3` | Apache-2.0 | `enhance.video.seedvr2` |
+| `seedvr2_ema_vae_fp16.safetensors` | `vae` | `Comfy-Org/SeedVR2@a31b4bb015e3` | Apache-2.0 | `enhance.video.seedvr2` |
+| `RealESRGAN_x2plus.pth` | `upscale_models` | GitHub `xinntao/Real-ESRGAN` 릴리스 v0.2.1 | BSD-3-Clause | `enhance.video.esrgan2x` |
+| `film_net_fp16.safetensors` | `frame_interpolation` | `Comfy-Org/Frame-Interpolation@aa7009be4d14`(원본 google-research/frame-interpolation) | Apache-2.0 | `enhance.video.interpolate.film` |
+| `rife_v4.26.safetensors` | `frame_interpolation` | `Comfy-Org/Frame-Interpolation@aa7009be4d14`(원본 hzwer/Practical-RIFE) | MIT | `enhance.video.interpolate.rife` |
+| `birefnet.safetensors` | `background_removal` | `Comfy-Org/BiRefNet@884af709e9b7`(원본 ZhengPeng7/BiRefNet) | MIT | `enhance.image.cutout`, `enhance.video.cutout` |
+
+## 커스텀 노드
+
+| 노드 | 출처 | 라이선스 | 쓰는 워크플로 |
+| --- | --- | --- | --- |
+| ComfyUI-GGUF | city96/ComfyUI-GGUF, 커밋 `6ea2651e7df66d7585f6ffee804b20e92fb38b8a` | Apache-2.0 | `motion.wan14b.i2v.gguf` |
+
+나머지 워크플로는 ComfyUI 기본 노드만 쓴다.
+
+## 케이스 파일에서 쓰는 값
+
+- 편집(`image.klein4b.edit.*`)은 입력 이미지를 총 픽셀 수(`75080:megapixels`)에 맞춘 크기로 만든다. 768×768 입력에 0.5625MP를 주면 768×768 그대로다.
+- 14B(`motion.wan14b.*`)는 길이를 프레임 수가 아니라 초(`129161:value`)로 받는다. 프레임 수는 초 × 16 + 1이라 3초가 49프레임이다.

@@ -1,0 +1,80 @@
+{
+  "17": {
+    "inputs": {
+      "image": "the_lily_veil.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "이미지 로드",
+      "cnr_id": "comfy-core",
+      "ver": "0.19.3"
+    }
+  },
+  "18": {
+    "inputs": {
+      "filename_prefix": "cutout/BiRefNet",
+      "images": [
+        "19016",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "이미지 저장"
+    }
+  },
+  "19013": {
+    "inputs": {
+      "resolution": 1024,
+      "bg_removal_model": [
+        "19014",
+        0
+      ],
+      "image": [
+        "17",
+        0
+      ]
+    },
+    "class_type": "RemoveBackground",
+    "_meta": {
+      "title": "배경 제거"
+    }
+  },
+  "19014": {
+    "inputs": {
+      "bg_removal_name": "birefnet.safetensors"
+    },
+    "class_type": "LoadBackgroundRemovalModel",
+    "_meta": {
+      "title": "배경 제거 모델 불러오기"
+    }
+  },
+  "19015": {
+    "inputs": {
+      "mask": [
+        "19013",
+        0
+      ]
+    },
+    "class_type": "InvertMask",
+    "_meta": {
+      "title": "마스크 반전"
+    }
+  },
+  "19016": {
+    "inputs": {
+      "image": [
+        "17",
+        0
+      ],
+      "alpha": [
+        "19015",
+        0
+      ]
+    },
+    "class_type": "JoinImageWithAlpha",
+    "_meta": {
+      "title": "알파와 함께 이미지 결합"
+    }
+  }
+}

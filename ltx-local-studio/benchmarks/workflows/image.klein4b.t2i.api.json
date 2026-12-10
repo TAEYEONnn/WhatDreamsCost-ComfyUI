@@ -1,0 +1,249 @@
+{
+  "76": {
+    "inputs": {
+      "value": "A hedgehog wearing a tiny party hat surrounded by confetti, early digital camera style, slight noise, flash photography, candid moment, 2000s digicam aesthetic, festive birthday celebration atmosphere\n"
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "Prompt",
+      "cnr_id": "comfy-core",
+      "ver": "0.9.1"
+    }
+  },
+  "78": {
+    "inputs": {
+      "filename_prefix": "Flux2-Klein",
+      "images": [
+        "77082",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "이미지 저장",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "77080": {
+    "inputs": {
+      "sampler_name": "euler"
+    },
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "KSampler (선택)",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "77081": {
+    "inputs": {
+      "noise": [
+        "77086",
+        0
+      ],
+      "guider": [
+        "77090",
+        0
+      ],
+      "sampler": [
+        "77080",
+        0
+      ],
+      "sigmas": [
+        "77093",
+        0
+      ],
+      "latent_image": [
+        "77083",
+        0
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "고급 사용자 정의 샘플러",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "77082": {
+    "inputs": {
+      "samples": [
+        "77081",
+        0
+      ],
+      "vae": [
+        "77089",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE 디코드",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "77083": {
+    "inputs": {
+      "width": [
+        "77084",
+        0
+      ],
+      "height": [
+        "77085",
+        0
+      ],
+      "batch_size": 1
+    },
+    "class_type": "EmptyFlux2LatentImage",
+    "_meta": {
+      "title": "Empty Flux 2 Latent",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "77084": {
+    "inputs": {
+      "value": 1024
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Width",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "77085": {
+    "inputs": {
+      "value": 1024
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Height",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "77086": {
+    "inputs": {
+      "noise_seed": 432262096973490
+    },
+    "class_type": "RandomNoise",
+    "_meta": {
+      "title": "무작위 노이즈",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "77087": {
+    "inputs": {
+      "unet_name": "flux-2-klein-4b-fp8.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "확산 모델 로드",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "77088": {
+    "inputs": {
+      "clip_name": "qwen_3_4b.safetensors",
+      "type": "flux2",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "CLIP 로드",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "77089": {
+    "inputs": {
+      "vae_name": "flux2-vae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "VAE 로드",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "77090": {
+    "inputs": {
+      "cfg": 1,
+      "model": [
+        "77087",
+        0
+      ],
+      "positive": [
+        "77092",
+        0
+      ],
+      "negative": [
+        "77091",
+        0
+      ]
+    },
+    "class_type": "CFGGuider",
+    "_meta": {
+      "title": "CFG 가이드",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "77091": {
+    "inputs": {
+      "conditioning": [
+        "77092",
+        0
+      ]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "조건 (0으로 출력)",
+      "cnr_id": "comfy-core",
+      "ver": "0.9.1"
+    }
+  },
+  "77092": {
+    "inputs": {
+      "text": [
+        "76",
+        0
+      ],
+      "clip": [
+        "77088",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Positive Prompt)",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "77093": {
+    "inputs": {
+      "steps": 4,
+      "width": [
+        "77084",
+        0
+      ],
+      "height": [
+        "77085",
+        0
+      ]
+    },
+    "class_type": "Flux2Scheduler",
+    "_meta": {
+      "title": "Flux2Scheduler",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  }
+}

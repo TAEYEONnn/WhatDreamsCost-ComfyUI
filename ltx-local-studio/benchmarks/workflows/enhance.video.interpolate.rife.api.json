@@ -1,0 +1,167 @@
+{
+  "4": {
+    "inputs": {
+      "file": "white_armored_warrior.mp4"
+    },
+    "class_type": "LoadVideo",
+    "_meta": {
+      "title": "비디오 불러오기",
+      "cnr_id": "comfy-core",
+      "ver": "0.19.3"
+    }
+  },
+  "7": {
+    "inputs": {
+      "filename_prefix": "video/ComfyUI",
+      "format": "auto",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "16005",
+        0
+      ]
+    },
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "비디오 저장",
+      "cnr_id": "comfy-core",
+      "ver": "0.19.3"
+    }
+  },
+  "16001": {
+    "inputs": {
+      "model_name": "rife_v4.26.safetensors"
+    },
+    "class_type": "FrameInterpolationModelLoader",
+    "_meta": {
+      "title": "프레임 보간 모델 불러오기",
+      "cnr_id": "comfy-core",
+      "ver": "0.19.3"
+    }
+  },
+  "16002": {
+    "inputs": {
+      "multiplier": [
+        "16009",
+        0
+      ],
+      "interp_model": [
+        "16001",
+        0
+      ],
+      "images": [
+        "16003",
+        0
+      ]
+    },
+    "class_type": "FrameInterpolate",
+    "_meta": {
+      "title": "프레임 보간",
+      "cnr_id": "comfy-core",
+      "ver": "0.19.3"
+    }
+  },
+  "16005": {
+    "inputs": {
+      "fps": [
+        "16010",
+        0
+      ],
+      "bit_depth": "auto",
+      "color_space": "sRGB",
+      "chroma_subsampling": "auto",
+      "codec": "none",
+      "images": [
+        "16002",
+        0
+      ],
+      "audio": [
+        "16003",
+        1
+      ]
+    },
+    "class_type": "CreateVideo",
+    "_meta": {
+      "title": "비디오 생성",
+      "cnr_id": "comfy-core",
+      "ver": "0.19.3"
+    }
+  },
+  "16009": {
+    "inputs": {
+      "value": 2
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Int (Multiplier)",
+      "cnr_id": "comfy-core",
+      "ver": "0.19.3"
+    }
+  },
+  "16010": {
+    "inputs": {
+      "switch": [
+        "16013",
+        0
+      ],
+      "on_false": [
+        "16003",
+        2
+      ],
+      "on_true": [
+        "16011",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "스위치",
+      "cnr_id": "comfy-core",
+      "ver": "0.19.3"
+    }
+  },
+  "16013": {
+    "inputs": {
+      "value": true
+    },
+    "class_type": "PrimitiveBoolean",
+    "_meta": {
+      "title": "Boolean (Apply multiplier to FPS?)",
+      "cnr_id": "comfy-core",
+      "ver": "0.19.3"
+    }
+  },
+  "16003": {
+    "inputs": {
+      "video": [
+        "4",
+        0
+      ]
+    },
+    "class_type": "GetVideoComponents",
+    "_meta": {
+      "title": "비디오 컴포넌트 추출",
+      "cnr_id": "comfy-core",
+      "ver": "0.19.3"
+    }
+  },
+  "16011": {
+    "inputs": {
+      "expression": "min(abs(b), 16) * a",
+      "values.a": [
+        "16003",
+        2
+      ],
+      "values.b": [
+        "16009",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "수학식",
+      "cnr_id": "comfy-core",
+      "ver": "0.19.3"
+    }
+  }
+}

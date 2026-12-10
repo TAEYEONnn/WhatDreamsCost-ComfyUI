@@ -11,6 +11,189 @@
       "set": { "6:text": "slow zoom in, gentle natural movement", "77:width": 768, "77:height": 512, "77:length": 97, "77:strength": 0.85 },
       "uploads": { "78:image": "{private}/reference/general-photo.jpg" },
       "timeoutMinutes": 30
+    },
+    {
+      "id": "image.klein4b.t2i.g01",
+      "group": "image.klein4b",
+      "kind": "image",
+      "workflow": "{repo}/benchmarks/workflows/image.klein4b.t2i.api.json",
+      "seedBinding": "77086:noise_seed",
+      "seeds": [1001, 2002, 3003],
+      "set": { "76:value": "a calm mountain lake at sunrise with mist over the water and pine trees on the shore, natural light, photorealistic", "77084:value": 768, "77085:value": 768 },
+      "timeoutMinutes": 10
+    },
+    {
+      "id": "image.klein4b.t2i.g02",
+      "group": "image.klein4b",
+      "kind": "image",
+      "workflow": "{repo}/benchmarks/workflows/image.klein4b.t2i.api.json",
+      "seedBinding": "77086:noise_seed",
+      "seeds": [1001, 2002, 3003],
+      "set": { "76:value": "a ceramic coffee mug on a wooden table next to a window, soft daylight, product photography, shallow depth of field", "77084:value": 768, "77085:value": 768 },
+      "timeoutMinutes": 10
+    },
+    {
+      "id": "image.klein4b.t2i.g03",
+      "group": "image.klein4b",
+      "kind": "image",
+      "workflow": "{repo}/benchmarks/workflows/image.klein4b.t2i.api.json",
+      "seedBinding": "77086:noise_seed",
+      "seeds": [1001, 2002, 3003],
+      "set": { "76:value": "a small round orange fox mascot character standing and facing the viewer, flat 2D illustration with clean outlines, plain white background", "77084:value": 768, "77085:value": 768 },
+      "timeoutMinutes": 10
+    },
+    {
+      "id": "image.klein4b.edit.g02",
+      "group": "image.klein4b",
+      "kind": "image",
+      "workflow": "{repo}/benchmarks/workflows/image.klein4b.edit.api.json",
+      "seedBinding": "75073:noise_seed",
+      "seeds": [1001, 2002, 3003],
+      "set": { "75074:text": "change the mug to deep blue and put a small white saucer under it, keep everything else the same", "75080:megapixels": 0.5625 },
+      "uploads": { "76:image": "{private}/results/image.klein4b.t2i.g02/quality/1001-r1-78-0.png" },
+      "timeoutMinutes": 10
+    },
+    {
+      "id": "image.klein4b.edit.g03.wave",
+      "group": "image.klein4b",
+      "kind": "image",
+      "workflow": "{repo}/benchmarks/workflows/image.klein4b.edit.api.json",
+      "seedBinding": "75073:noise_seed",
+      "seeds": [1001, 2002, 3003],
+      "set": { "75074:text": "the same fox mascot waving one paw, same style, plain white background", "75080:megapixels": 0.5625 },
+      "uploads": { "76:image": "{private}/results/image.klein4b.t2i.g03/quality/1001-r1-78-0.png" },
+      "timeoutMinutes": 10
+    },
+    {
+      "id": "image.klein4b.edit.g03.sit",
+      "group": "image.klein4b",
+      "kind": "image",
+      "workflow": "{repo}/benchmarks/workflows/image.klein4b.edit.api.json",
+      "seedBinding": "75073:noise_seed",
+      "seeds": [1001, 2002, 3003],
+      "set": { "75074:text": "the same fox mascot sitting and eating a small apple, same style, plain white background", "75080:megapixels": 0.5625 },
+      "uploads": { "76:image": "{private}/results/image.klein4b.t2i.g03/quality/1001-r1-78-0.png" },
+      "timeoutMinutes": 10
+    },
+    {
+      "id": "image.klein4b.edit.g03.sleep",
+      "group": "image.klein4b",
+      "kind": "image",
+      "workflow": "{repo}/benchmarks/workflows/image.klein4b.edit.api.json",
+      "seedBinding": "75073:noise_seed",
+      "seeds": [1001, 2002, 3003],
+      "set": { "75074:text": "the same fox mascot sleeping with eyes closed, curled up, same style, plain white background", "75080:megapixels": 0.5625 },
+      "uploads": { "76:image": "{private}/results/image.klein4b.t2i.g03/quality/1001-r1-78-0.png" },
+      "timeoutMinutes": 10
+    },
+    {
+      "id": "motion.wan5b.t2v.t01",
+      "group": "motion.wan5b",
+      "kind": "video",
+      "workflow": "{repo}/benchmarks/workflows/motion.wan5b.t2v.api.json",
+      "seedBinding": "3:seed",
+      "seeds": [1001, 2002, 3003],
+      "set": { "6:text": "a paper boat floating down a small forest stream, static camera, natural light", "55:width": 832, "55:height": 480, "55:length": 73 },
+      "timeoutMinutes": 45
+    },
+    {
+      "id": "motion.wan5b.i2v.g01",
+      "group": "motion.wan5b",
+      "kind": "video",
+      "workflow": "{repo}/benchmarks/workflows/motion.wan5b.ti2v.api.json",
+      "seedBinding": "3:seed",
+      "seeds": [1001, 2002, 3003],
+      "set": { "6:text": "slow dolly in toward the lake, mist drifting over the water", "55:width": 832, "55:height": 480, "55:length": 73 },
+      "uploads": { "56:image": "{private}/results/image.klein4b.t2i.g01/quality/1001-r1-78-0.png" },
+      "timeoutMinutes": 45
+    },
+    {
+      "id": "motion.wan5b.i2v.g02v",
+      "group": "motion.wan5b",
+      "kind": "video",
+      "workflow": "{repo}/benchmarks/workflows/motion.wan5b.ti2v.api.json",
+      "seedBinding": "3:seed",
+      "seeds": [1001, 2002, 3003],
+      "set": { "6:text": "the camera slowly orbits around the mug while steam rises from the coffee", "55:width": 480, "55:height": 832, "55:length": 73 },
+      "uploads": { "56:image": "{private}/results/image.klein4b.t2i.g02/quality/1001-r1-78-0.png" },
+      "timeoutMinutes": 45
+    },
+    {
+      "id": "motion.wan5b.i2v.g03",
+      "group": "motion.wan5b",
+      "kind": "video",
+      "workflow": "{repo}/benchmarks/workflows/motion.wan5b.ti2v.api.json",
+      "seedBinding": "3:seed",
+      "seeds": [1001, 2002, 3003],
+      "set": { "6:text": "the fox mascot breathes gently and blinks once, static camera, plain white background", "55:width": 832, "55:height": 480, "55:length": 73 },
+      "uploads": { "56:image": "{private}/results/image.klein4b.t2i.g03/quality/1001-r1-78-0.png" },
+      "timeoutMinutes": 45
+    },
+    {
+      "id": "motion.wan14b.i2v.g03",
+      "group": "motion.wan14b",
+      "kind": "video",
+      "workflow": "{repo}/benchmarks/workflows/motion.wan14b.i2v.gguf.api.json",
+      "seedBinding": "129086:noise_seed",
+      "seeds": [1001, 2002, 3003],
+      "set": { "129093:text": "the fox mascot breathes gently and blinks once, static camera, plain white background", "129098:width": 832, "129098:height": 480, "129161:value": 3 },
+      "uploads": { "97:image": "{private}/results/image.klein4b.t2i.g03/quality/1001-r1-78-0.png" },
+      "timeoutMinutes": 90
+    },
+    {
+      "id": "enhance.video.seedvr2.v01",
+      "group": "enhance.upscale",
+      "kind": "video",
+      "workflow": "{repo}/benchmarks/workflows/enhance.video.seedvr2.api.json",
+      "seedBinding": "66054:seed",
+      "seeds": [1001, 2002, 3003],
+      "uploads": { "73:file": "{private}/results/motion.wan5b.i2v.g01/quality/1001-r1-58-0.mp4" },
+      "timeoutMinutes": 60
+    },
+    {
+      "id": "enhance.video.esrgan2x.v01",
+      "group": "enhance.upscale",
+      "kind": "video",
+      "workflow": "{repo}/benchmarks/workflows/enhance.video.esrgan2x.api.json",
+      "seeds": [1001, 2002, 3003],
+      "uploads": { "9:file": "{private}/results/motion.wan5b.i2v.g01/quality/1001-r1-58-0.mp4" },
+      "timeoutMinutes": 60
+    },
+    {
+      "id": "enhance.video.interpolate.rife.v01",
+      "group": "enhance.interpolate",
+      "kind": "video",
+      "workflow": "{repo}/benchmarks/workflows/enhance.video.interpolate.rife.api.json",
+      "seeds": [1001, 2002, 3003],
+      "uploads": { "4:file": "{private}/results/motion.wan5b.i2v.g01/quality/1001-r1-58-0.mp4" },
+      "timeoutMinutes": 20
+    },
+    {
+      "id": "enhance.video.interpolate.film.v01",
+      "group": "enhance.interpolate",
+      "kind": "video",
+      "workflow": "{repo}/benchmarks/workflows/enhance.video.interpolate.film.api.json",
+      "seeds": [1001, 2002, 3003],
+      "uploads": { "4:file": "{private}/results/motion.wan5b.i2v.g01/quality/1001-r1-58-0.mp4" },
+      "timeoutMinutes": 20
+    },
+    {
+      "id": "enhance.image.cutout.g03",
+      "group": "enhance.cutout",
+      "kind": "image",
+      "workflow": "{repo}/benchmarks/workflows/enhance.image.cutout.api.json",
+      "seeds": [1001, 2002, 3003],
+      "uploads": { "17:image": "{private}/results/image.klein4b.edit.g03.wave/quality/1001-r1-9-0.png" },
+      "timeoutMinutes": 10
+    },
+    {
+      "id": "enhance.video.cutout.g03",
+      "group": "enhance.cutout",
+      "kind": "video",
+      "workflow": "{repo}/benchmarks/workflows/enhance.video.cutout.api.json",
+      "seeds": [1001, 2002, 3003],
+      "uploads": { "1:file": "{private}/results/motion.wan5b.i2v.g03/quality/1001-r1-58-0.mp4" },
+      "timeoutMinutes": 20
     }
   ]
 }
