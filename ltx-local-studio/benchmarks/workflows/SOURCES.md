@@ -18,6 +18,8 @@ Phase 1a 벤치마크에서 쓰는 ComfyUI API 형식 워크플로다. 케이스
 | `motion.wan5b.t2v.api.json` | 템플릿 `video_wan2_2_5B_ti2v` | 템플릿은 시작 이미지 노드를 꺼 둔(bypass) 채로 온다. 그대로 내보낸 것이 텍스트로 영상 판이다. 24fps. |
 | `motion.wan5b.ti2v.api.json` | 템플릿 `video_wan2_2_5B_ti2v` | 시작 이미지 `LoadImage`(56)를 켜서 `Wan22ImageToVideoLatent`(55)의 `start_image`에 이었다. 24fps. |
 | `motion.wan14b.i2v.gguf.api.json` | 템플릿 `video_wan2_2_14B_i2v` | `UNETLoader` 두 개(fp8 high, low)를 ComfyUI-GGUF의 `UnetLoaderGGUF`(high 129095, low 129096, Q4_K_M)로 바꿨다. 4스텝 LoRA 스위치(129131)는 템플릿 기본값대로 꺼져 있다(20스텝, cfg 3.5). 16fps. |
+| `motion.wan5b.ti2v.padwhite.api.json` | 위 `motion.wan5b.ti2v.api.json` | 시작 이미지를 `ResizeAndPadImage`(200, 흰색)로 영상 크기에 맞춰 줄이고 남는 자리를 흰색으로 채운 뒤 넣는다. Wan 노드는 비율이 다른 이미지의 가운데를 잘라 맞추므로, 정사각형 여우 이미지를 832×480에 그대로 넣으면 귀와 발이 잘린다. 배경이 흰 이미지에만 쓴다. |
+| `motion.wan14b.i2v.gguf.padwhite.api.json` | 위 `motion.wan14b.i2v.gguf.api.json` | 같은 방법으로 `ResizeAndPadImage`(200, 흰색)를 넣었다. |
 | `enhance.video.seedvr2.api.json` | 템플릿 `utility_seedvr2_3b_int8_upscale_video` | 바꾸지 않았다. `seedvr2_3b_int8_convrot`, 2배. |
 | `enhance.video.esrgan2x.api.json` | 템플릿 `utility-gan_upscaler` | 업스케일 모델을 `RealESRGAN_x4plus.safetensors`에서 `RealESRGAN_x2plus.pth`로 바꿨다. 노드 구성은 LoadVideo → GetVideoComponents → UpscaleModelLoader → ImageUpscaleWithModel → CreateVideo → SaveVideo다. |
 | `enhance.video.interpolate.film.api.json` | 템플릿 `utility_video_frame_interpolation` | 바꾸지 않았다. FILM, 프레임 2배, fps도 2배. |
@@ -59,3 +61,4 @@ ComfyUI `models/` 아래 폴더에 둔다. 저장소 뒤의 `@`는 받은 날(20
 
 - 편집(`image.klein4b.edit.*`)은 입력 이미지를 총 픽셀 수(`75080:megapixels`)에 맞춘 크기로 만든다. 768×768 입력에 0.5625MP를 주면 768×768 그대로다.
 - 14B(`motion.wan14b.*`)는 길이를 프레임 수가 아니라 초(`129161:value`)로 받는다. 프레임 수는 초 × 16 + 1이라 3초가 49프레임이다.
+- 여백 판(`*.padwhite`)은 `200:target_width`, `200:target_height`를 영상 크기와 같게 준다. 다르면 Wan 노드가 여백 붙인 이미지를 다시 잘라 맞춘다.
