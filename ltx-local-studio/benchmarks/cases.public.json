@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "motion.ltx2b.legacy.photo",
+      "group": "motion.ltx2b",
+      "kind": "video",
+      "workflow": "{repo}/apps/web/lib/server/workflows/ltxv-i2v-0.9.5.json",
+      "seedBinding": "72:noise_seed",
+      "seeds": [1001],
+      "set": { "6:text": "slow zoom in, gentle natural movement", "77:width": 768, "77:height": 512, "77:length": 97, "77:strength": 0.85 },
+      "uploads": { "78:image": "{private}/reference/general-photo.jpg" },
+      "timeoutMinutes": 30
+    }
+  ]
+}
