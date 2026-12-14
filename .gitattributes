@@ -1,3 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
 ltx-local-studio/scripts/git-hooks/* text eol=lf
+ltx-local-studio/scripts/bench/*.sh text eol=lf

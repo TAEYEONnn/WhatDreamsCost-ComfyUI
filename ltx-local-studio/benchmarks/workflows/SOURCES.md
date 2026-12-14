@@ -15,6 +15,7 @@ Phase 1a 벤치마크에서 쓰는 ComfyUI API 형식 워크플로다. 케이스
 | --- | --- | --- |
 | `image.klein4b.t2i.api.json` | 템플릿 `image_flux2_klein_text_to_image` | 템플릿에는 base와 Distilled 서브그래프가 함께 있다. base를 끄고 Distilled(4스텝, cfg 1)만 남겼다. 모델은 bf16 `flux-2-klein-4b.safetensors` 대신 편집 템플릿과 같은 `flux-2-klein-4b-fp8.safetensors`를 쓴다(설계 7-1, 8GB GPU). |
 | `image.klein4b.edit.api.json` | 템플릿 `image_flux2_klein_image_edit_4b_distilled` | 어디에도 연결되지 않은 두 번째 `LoadImage`(81)를 뺐다. 참조 이미지는 `76` 하나다. |
+| `image.qwenedit2511.edit.api.json` | 템플릿 `image_qwen_image_edit_2511` | 두 번째 참조 이미지 `LoadImage`(83)를 빼고, 그것을 받던 `TextEncodeQwenImageEditPlus`(170149, 170151)의 `image2` 연결을 지웠다. 4스텝 LoRA 스위치(170168)는 템플릿 기본값대로 꺼져 있다(40스텝, cfg 4). 입력 이미지는 `FluxKontextImageScale`(170160)이 1MP 근처로 맞춘다. 대여 GPU용이다(아래 「대여 GPU 케이스」). |
 | `motion.wan5b.t2v.api.json` | 템플릿 `video_wan2_2_5B_ti2v` | 템플릿은 시작 이미지 노드를 꺼 둔(bypass) 채로 온다. 그대로 내보낸 것이 텍스트로 영상 판이다. 24fps. |
 | `motion.wan5b.ti2v.api.json` | 템플릿 `video_wan2_2_5B_ti2v` | 시작 이미지 `LoadImage`(56)를 켜서 `Wan22ImageToVideoLatent`(55)의 `start_image`에 이었다. 24fps. |
 | `motion.wan14b.i2v.gguf.api.json` | 템플릿 `video_wan2_2_14B_i2v` | `UNETLoader` 두 개(fp8 high, low)를 ComfyUI-GGUF의 `UnetLoaderGGUF`(high 129095, low 129096, Q4_K_M)로 바꿨다. 4스텝 LoRA 스위치(129131)는 템플릿 기본값대로 꺼져 있다(20스텝, cfg 3.5). 16fps. |
@@ -48,6 +49,12 @@ ComfyUI `models/` 아래 폴더에 둔다. 저장소 뒤의 `@`는 받은 날(20
 | `film_net_fp16.safetensors` | `frame_interpolation` | `Comfy-Org/Frame-Interpolation@aa7009be4d14`(원본 google-research/frame-interpolation) | Apache-2.0 | `enhance.video.interpolate.film` |
 | `rife_v4.26.safetensors` | `frame_interpolation` | `Comfy-Org/Frame-Interpolation@aa7009be4d14`(원본 hzwer/Practical-RIFE) | MIT | `enhance.video.interpolate.rife` |
 | `birefnet.safetensors` | `background_removal` | `Comfy-Org/BiRefNet@884af709e9b7`(원본 ZhengPeng7/BiRefNet) | MIT | `enhance.image.cutout`, `enhance.video.cutout` |
+| `flux-2-klein-4b.safetensors`(bf16) | `diffusion_models` | `Comfy-Org/Flux-2-Klein-4B@5b3abca5c0dc` | Apache-2.0 | 대여 GPU `image.klein4b.bf16.*` |
+| `qwen_image_edit_2511_fp8mixed.safetensors` | `diffusion_models` | `Comfy-Org/Qwen-Image-Edit@f68ace85e60b` | Apache-2.0 | 대여 GPU `image.qwenedit2511.*` |
+| `qwen_2.5_vl_7b_fp8_scaled.safetensors` | `text_encoders` | `Comfy-Org/Qwen-Image@1f12b17be14c`(템플릿은 다른 저장소의 같은 이름 파일을 가리킨다) | Apache-2.0 | 대여 GPU `image.qwenedit2511.*` |
+| `qwen_image_vae.safetensors` | `vae` | `Comfy-Org/Qwen-Image@1f12b17be14c` | Apache-2.0 | 대여 GPU `image.qwenedit2511.*` |
+| `Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors` | `loras` | `lightx2v/Qwen-Image-Edit-2511-Lightning@107d238d68b8` | Apache-2.0 | 대여 GPU `image.qwenedit2511.*`(그래프에 들어 있어 함께 받는다) |
+| `Wan2.2-I2V-A14B-HighNoise-Q8_0.gguf`, `Wan2.2-I2V-A14B-LowNoise-Q8_0.gguf` | `unet` | `QuantStack/Wan2.2-I2V-A14B-GGUF@6c6717459277` | Apache-2.0 | 대여 GPU `motion.wan14b.q8.*` |
 
 ## 커스텀 노드
 
@@ -62,3 +69,22 @@ ComfyUI `models/` 아래 폴더에 둔다. 저장소 뒤의 `@`는 받은 날(20
 - 편집(`image.klein4b.edit.*`)은 입력 이미지를 총 픽셀 수(`75080:megapixels`)에 맞춘 크기로 만든다. 768×768 입력에 0.5625MP를 주면 768×768 그대로다.
 - 14B(`motion.wan14b.*`)는 길이를 프레임 수가 아니라 초(`129161:value`)로 받는다. 프레임 수는 초 × 16 + 1이라 3초가 49프레임이다.
 - 여백 판(`*.padwhite`)은 `200:target_width`, `200:target_height`를 영상 크기와 같게 준다. 다르면 Wan 노드가 여백 붙인 이미지를 다시 잘라 맞춘다.
+
+## 대여 GPU 케이스
+
+1a 관문에서 떨어진 뒤(2026-12-10) 큰 GPU로 품질이 오르는지 보려고 만든 케이스다. `../cases.cloud.json`에 있고, 8GB PC가 아니라 빌린 GPU에서 돌린다.
+
+- 일반 케이스만 쓴다. 회사 캐릭터 파일은 빌린 GPU에 올리지 않는다(설계 3장).
+- 프롬프트, 시드, 입력 이미지는 로컬 1a 케이스와 같다. 입력 이미지는 로컬에서 만든 `image.klein4b.t2i.g01~g03` 결과(시드 1001)를 그대로 올린다.
+- 로컬과 다른 점은 아래뿐이다.
+
+| 그룹 | 로컬 1a | 대여 GPU |
+| --- | --- | --- |
+| `image.klein4b.bf16` | fp8 가중치 | bf16 가중치(템플릿 기본). 768×768, 4스텝 그대로 |
+| `image.qwenedit2511` | (없음, 편집은 Klein) | Qwen-Image-Edit-2511 템플릿 기본값(40스텝, cfg 4, 약 1MP) |
+| `motion.wan5b.720p` | 832×480 | 1280×704(세로는 704×1280, 템플릿 기본 크기). 73프레임 그대로 |
+| `motion.wan14b.q8` | GGUF Q4_K_M | GGUF Q8_0. 832×480, 3초 그대로 |
+| `motion.wan14b.q8.720p` | GGUF Q4_K_M, 832×480, 여우만 | GGUF Q8_0, 1280×720(세로는 720×1280), 3초. 호수, 머그, 여우 |
+
+- 상자 준비는 `scripts/bench/cloud-setup.sh`, 실행은 `scripts/bench/cloud-run.sh <라벨>`이다. ComfyUI는 상자 안에서도 127.0.0.1에만 열고 SSH로만 다룬다.
+- 결과는 상자의 `/workspace/private/results`에 쌓이고, 끝나면 로컬 개인 폴더로 옮겨 같은 방법으로 블라인드 채점한다.
